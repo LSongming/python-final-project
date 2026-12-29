@@ -2,9 +2,32 @@
 
 Windows 第一人称体感游戏。玩家通过摄像头手势或键鼠击败三波共 10 只妖灵，最后迎战玄煞妖王。Python 负责手势判定和战斗，MediaPipe 追踪双手，Three.js r180 在桌面窗口中绘制场景。
 
+**[下载 Windows 免安装版 v1.0.0（133.5 MiB）](https://github.com/LSongming/python-final-project/releases/download/v1.0.0/XuanFuZhenYaoLu-Win64.zip)**　·　[下载演示视频（MP4，1080p）](https://github.com/LSongming/python-final-project/raw/refs/heads/main/media/demo.mp4)　·　[发行说明](https://github.com/LSongming/python-final-project/releases/tag/v1.0.0)
+
+## 免安装版快速开始
+
+适用于 64 位 Windows 10 或 11，需要 Microsoft Edge WebView2 运行时和支持 WebGL 2 的显卡驱动。游戏自带 Python、MediaPipe 手部模型和三维场景资源，解压后可离线运行。
+
+1. 下载上方的 `XuanFuZhenYaoLu-Win64.zip`。也可在发行页的 **Assets** 中选择「玄符镇妖录-Win64.zip」。绿色 **Code → Download ZIP** 提供的是源码。
+2. 右键选择「全部解压」，打开解压后的「玄符镇妖录」文件夹。保留 `_internal` 文件夹与 `玄符镇妖录.exe` 在同一目录，双击 `玄符镇妖录.exe`。
+3. 按 **H** 查看招式，按 **Esc** 返回。点击「开启摄像头」可使用手势，也可以直接按住鼠标左键攻击、按 **F** 格挡。首次攻击后战斗开始。
+
+## 演示视频
+
+[下载完整演示](https://github.com/LSongming/python-final-project/raw/refs/heads/main/media/demo.mp4)（1 分 34 秒，82.9 MiB）。原始文件保存在 [media/demo.mp4](media/demo.mp4)。
+
+| 时间 | 内容 |
+| --- | --- |
+| 00:12 | MediaPipe 双手追踪及骨骼预览 |
+| 00:16 | 摄像头实录，依次展示护盾、掌心炮和火球术 |
+| 00:38 | 双手横挥释放攻击波，随后竖掌下挥召雷 |
+| 00:57 | 键鼠自动演示，打断妖王蓄力并追击 |
+| 01:11 | 妖王半血变身与五剑连击 |
+| 01:22 | 通关结算与本地战绩 |
+
 ## 从源码启动
 
-需要 Windows 10 或 11（64 位）、Python 3.11、Microsoft Edge WebView2 运行时和支持 WebGL 2 的显卡驱动。摄像头可选，键鼠也能完成全程战斗。
+开发环境使用 Python 3.11。若只想试玩，直接使用上方的免安装版即可。
 
 在 PowerShell 中执行以下命令。如果通过 GitHub 的 **Download ZIP** 获取源码，请先解压并打开含有 `mountains.py` 的文件夹，从第三行开始执行。
 
@@ -18,9 +41,9 @@ py -3.11 -m venv .venv
 
 已有 Python 3.11 环境时，也可以在该环境中运行 `python -m pip install -r requirements.txt`，再执行 `python mountains.py`。手部模型和 Three.js 均随源码提供，装好依赖后可离线运行。
 
-首次攻击后战斗开始。按 **H** 查看图鉴，点击右上角「战绩榜」查看本机高分。两种弹窗都会暂停战斗，按 **Esc** 关闭后继续。结算页也能打开图鉴和战绩榜。
-
 ## 游戏操作
+
+按 **H** 查看图鉴，点击右上角「战绩榜」查看本机高分。两种弹窗都会暂停战斗，按 **Esc** 关闭后继续。结算页也能打开图鉴和战绩榜。
 
 ### 摄像头手势
 
@@ -35,6 +58,8 @@ py -3.11 -m venv .venv
 | 攻击波 | 双手同时大幅横挥 | 攻击全场，可打断小怪扑击或妖王的蚀日焚天 |
 | 九霄天雷 | 双掌竖稳，看到「天雷就绪」后双手同时快速下挥 | 全屏基础伤害 150，满灵力时额外进入 4.5 秒狂暴 |
 | 火球术 | 右手拇指与中指捏合后快速弹开，火球出现后稍停，右掌向镜头前推 | 不用瞄准即可投出并爆炸。持球时暂停其他手势判定 |
+
+持球时，其他攻击和格挡暂时停用。若右手离开画面，请重新入镜并前推投出火球，或点击「关闭摄像头」切回键鼠。
 
 ### 键鼠操作
 

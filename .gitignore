@@ -29,6 +29,7 @@ venv/
 *.pdf
 *.ppt*
 *.mp4
+!/media/demo.mp4
 *.mov
 *.mkv
 *.avi
