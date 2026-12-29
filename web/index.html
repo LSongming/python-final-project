@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>玄符镇妖录 · 山门守卫战</title>
+<style>
+*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;background:#122f33;color:#fff4d6;font:14px "Microsoft YaHei",sans-serif}
+#view,#fx,.shade{position:fixed;inset:0;width:100%;height:100%;touch-action:none}#view{cursor:crosshair}
+#fx,.shade,header,footer,#toast,#guidance{pointer-events:none}
+.shade{background:linear-gradient(#061723bc,transparent 22%,transparent 72%,#03151bd9),radial-gradient(ellipse at center,transparent 60%,#071c2440)}
+header,footer{display:flex;position:fixed;align-items:center;justify-content:space-between;left:2.3%;right:2.3%;text-shadow:0 1px 4px #12202a}
+header{top:21px;align-items:flex-start}footer{bottom:13px;color:#ede4ca;font-size:13px}
+button{font:inherit;cursor:pointer;pointer-events:auto;background:#091e28db;color:inherit;border:1px solid #ffe09c66;border-radius:5px;padding:9px 13px}
+button:hover{background:#245351;border-color:#ffe7b5}button:active{transform:translateY(1px)}
+nav{display:flex;gap:7px}#camera,#retry{background:linear-gradient(115deg,#fff0ca,#dfb473);color:#222826;font-weight:bold}#camera.on{background:#a5ebd4}
+.brand{display:flex;align-items:center;gap:12px;font:bold 26px KaiTi;letter-spacing:4px}
+.seal{display:grid;place-items:center;width:34px;height:34px;background:#a43222;border:1px solid #ffc994;box-shadow:inset 0 0 0 3px #8c2b23;letter-spacing:0;font:22px KaiTi;transform:rotate(-5deg)}
+#stats{margin-top:10px;padding:6px 12px;background:linear-gradient(90deg,#0b222cde,#132731b5 80%,transparent);border-left:2px solid #e6be7d}
+#stats div{display:flex;align-items:center;gap:9px;margin:3px 0;font-size:12px}
+i{display:block;width:clamp(114px,12vw,195px);height:6px;transform:skew(-22deg);background:#07131c}
+i span{display:block;height:100%;transition:width .18s;background:linear-gradient(90deg,#c84738,#ffb479)}
+#energy{background:linear-gradient(90deg,#17a997,#98ffdc)}#hp,#mana{font:14px Georgia;min-width:26px}
+.wave{position:absolute;left:50%;transform:translateX(-50%);text-align:center;background:linear-gradient(90deg,transparent,#0a222cd9 26%,#0a222cd9 74%,transparent);padding:5px 60px 10px}
+#waveIndex{font:14px KaiTi;letter-spacing:5px;color:#f4ce84}#score{font:24px KaiTi;letter-spacing:4px;margin-top:4px;white-space:nowrap}
+#toast,#guidance{position:fixed;left:50%;transform:translateX(-50%);text-align:center;white-space:nowrap}
+#toast{top:18%;font:bold 29px KaiTi;letter-spacing:3px;transition:opacity .3s;text-shadow:0 2px 4px #011,0 0 10px #122}
+#skills,#arts{position:fixed;bottom:45px;left:50%;transform:translateX(-50%);display:flex;gap:9px;white-space:nowrap}
+#skills button{padding:11px 21px;border-radius:4px;box-shadow:inset 0 0 0 3px #10232a,0 3px 12px #07182255}
+#skills button.ready{color:#ffce80;border-color:#f6b864}#ultimate.raging{background:#492489;box-shadow:0 0 18px #9b63df}
+#arts,#guidance,.tracking #skills{display:none}.tracking #arts{display:flex;pointer-events:none}
+#arts section{display:grid;grid-template-columns:30px auto;gap:2px 8px;align-items:center;padding:10px 12px;background:#0b222ce6;border:1px solid #f0dbad50;border-radius:5px}
+#arts svg{width:30px;grid-row:span 2;stroke:var(--accent);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#arts b{font:18px KaiTi;color:var(--accent)}#arts small{color:#d2e2dd;font-size:12px}
+[data-pose=guard] .guard,[data-pose=cannon] .cannon,[data-pose=wave] .waveArt,[data-pose=held] .flame,[data-pose=snap] .flame,[data-pose=throw] .flame{box-shadow:0 0 16px var(--accent),inset 0 -3px var(--accent)}
+.tracking #guidance{display:block;bottom:119px;padding:6px 19px;background:linear-gradient(90deg,#12625b var(--fill,0%),#0a222ad9 0);border-radius:30px;font-size:13px}
+#counter{color:#ffdf95}#status{color:#92efdd}.tracking #hint{visibility:hidden}
+#preview{position:fixed;bottom:45px;left:2.3%;width:clamp(200px,20vw,310px);background:#081d28ef;border:1px solid #f2d59588;border-radius:7px;overflow:hidden;font-size:12px}
+#preview canvas{width:100%;display:block}#preview div{display:flex;align-items:center;justify-content:space-between;padding:5px 9px}
+#preview button{font-size:12px;padding:3px 7px}#preview small{color:#a6deed}
+[data-side=Left]{color:#44ffdb}[data-side=Right]{color:#ffce63}
+#swap{display:block;margin:5px auto 7px;width:94%}#preview output{display:block;text-align:center}
+#result{position:fixed;inset:0;text-align:center;background:linear-gradient(#06192c65,#06192cd9);backdrop-filter:blur(4px);z-index:20}
+#result:not([hidden]){display:grid;place-items:center}
+.scroll{width:min(590px,92vw);padding:26px 36px;background:linear-gradient(145deg,#133441f7,#0b192cf7);border:1px solid #c99e5f;border-radius:8px;box-shadow:inset 0 0 0 5px #112532,inset 0 0 0 6px #f3cc8940,0 24px 72px #0006}
+.scroll small{font-size:13px;color:#f0cf91;letter-spacing:5px}
+#result h1{font:52px KaiTi;letter-spacing:9px;color:#ffe2ad;margin:12px 0 6px}#summary{font-size:15px;color:#f5e6c4;margin:8px 0 18px}
+#resultMeta{display:flex;padding:14px 0;border-block:1px solid #f3cc8938;color:#bed7d4;font-size:13px}
+#resultMeta div{flex:1}#resultMeta div+div{border-left:1px solid #f3cc8938}#resultMeta strong{display:block;color:#98ebd8;font:26px Georgia;margin-top:6px}
+#saveStatus,#recordsNote{font-size:13px;color:#b6d9d6;line-height:1.6;margin:14px auto}
+#saveStatus[data-state=failed],#recordsNote.warning{color:#ffab98}
+#recordsNote:empty{display:none}
+.resultActions{display:flex;justify-content:center;gap:12px}#retry{margin-top:0;font-size:18px;padding:10px 24px}#resultRecords{font-size:15px;padding:10px 18px}
+.modal{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:#041118c4;backdrop-filter:blur(6px);padding:18px;pointer-events:auto}
+.modal[hidden]{display:none}
+.card{width:min(820px,94vw);max-height:86vh;overflow:auto;background:linear-gradient(165deg,#0c232ef7,#091923f7);border:1px solid #f0cb8388;border-radius:10px;padding:18px 22px;box-shadow:0 16px 42px #020b10cc}
+.cardHead{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #f0cb8338;padding-bottom:10px;margin-bottom:14px}
+.cardHead h2{margin:0;font:700 24px KaiTi;letter-spacing:3px;color:#ffe2a8}
+.closeBtn{padding:4px 11px;font-size:16px;line-height:1}
+.guideGrid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.guideBox{background:#06162099;border:1px solid #f0cb8330;border-radius:7px;padding:12px 14px}
+.guideBox h3{margin:0 0 8px;font:700 17px KaiTi;color:#ffd98a;letter-spacing:2px}
+.guideList{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:13px;line-height:1.45;color:#e7efe9}
+.guideList b{color:#7ef7dd}
+.bossTable,.rankTable{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+.bossTable th,.bossTable td,.rankTable th,.rankTable td{padding:7px 8px;border-bottom:1px solid #ffffff1a;text-align:left;vertical-align:top}
+.bossTable th,.rankTable th{color:#f4ce84;font-weight:600;background:#0f2b3688}
+.tagWin{color:#7ff5cb;font-weight:bold}.tagLoss{color:#ff9487}.rankEmpty{text-align:center;color:#c2d7d2;padding:24px 8px}
+@media(max-width:760px){.guideGrid{grid-template-columns:1fr}}
+@media(max-width:1340px){#arts,#guidance{left:60%}#arts section{padding:7px;gap:2px 4px}#arts{gap:5px}.wave{padding-inline:22px}button{padding:8px}#preview{width:190px}}
+@media(max-height:620px){#preview{width:179px}header{top:10px}.brand{font-size:22px}#stats{margin-top:4px}#preview div{padding:3px 6px}}
+.armed .thunder,[data-pose=lightning] .thunder{box-shadow:0 0 18px #fbd875,inset 0 -3px #ffefbc}
+.armed #guidance{background:#33235e;color:#ffea92;outline:1px solid #ffda79}
+.tracking #arts,.tracking #guidance{left:60%}
+#duel{--ink:#f8ddaa;position:fixed;top:14px;left:50%;transform:translateX(-50%);pointer-events:none;
+ width:clamp(330px,40vw,650px);text-align:center;filter:drop-shadow(0 2px 5px #07051d66);
+ background:linear-gradient(90deg,transparent,#141328e8 18%,#141328eb 82%,transparent);padding:6px 16px 13px}
+.dueling .wave{display:none}.dueling #toast{top:68%;font-size:23px}
+#crown{display:flex;justify-content:center;align-items:center;gap:15px;color:#ffe4ae;font:700 22px KaiTi;letter-spacing:4px}
+#crown small{font:12px "Microsoft YaHei";letter-spacing:2px;color:#ffd893}
+#duel[data-rage=true] #crown small{color:#ff9c9f}
+#royal{display:block;height:10px;margin:6px 2%;position:relative;border:1px solid #f5cb85;box-shadow:0 0 0 2px #1b0d23;background:#431827}
+#royal:before,#royal:after{content:'';width:11px;height:11px;position:absolute;top:-2px;transform:rotate(45deg);background:#451a38;border:2px solid #ffe1a1}
+#royal:before{left:-6px}#royal:after{right:-6px}
+#royal span{display:block;height:100%;background:linear-gradient(0deg,#cb2736,#ff7654);transition:width .14s}
+#duel[data-rage=true] #royal span{background:linear-gradient(0deg,#ac1261,#ff4068)}
+#royal b{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),#441b28a1 calc(10% - 1px) 10%);border-inline:1px solid #642036}
+#royal b:before{content:'';border-left:2px solid #ffe19f;position:absolute;left:50%;height:100%}
+#omen{margin:9px auto 0;color:var(--ink);background:linear-gradient(90deg,transparent,#0a091bf5 9%,#0a091bf5 91%,transparent);
+ width:97%;position:relative;display:flex;align-items:center;justify-content:center;gap:12px;font-size:14px;padding:6px 0 9px}
+#omen b{font:700 19px KaiTi;letter-spacing:1px}#counterMove{color:#fff5e0}
+#omen time{font:16px Georgia;font-variant-numeric:tabular-nums;min-width:3em}
+#casting{position:absolute;bottom:0;left:7%;right:7%;background:#ffffff35;height:3px}
+#casting span{display:block;background:var(--ink);box-shadow:0 0 8px var(--ink);height:100%;transform-origin:left}
+@media(max-width:1020px),(max-height:640px){
+ #duel{top:5px;width:clamp(310px,41vw,450px);padding:5px 0}#crown{font-size:18px;gap:6px}
+ #omen{margin-top:3px;gap:7px;font-size:12px;padding:3px 0 6px}#omen b{font-size:16px}#royal{height:8px}
+}
+@media(max-width:1150px){#arts section{grid-template-columns:auto;padding:6px 9px}#arts svg{display:none}#arts small{font-size:11px}#arts b{font-size:16px}#arts{gap:4px}.tracking #arts,.tracking #guidance{left:62%}}
+@media(max-width:1340px){.dueling nav{display:grid;grid-template-columns:repeat(3,auto);justify-content:end;gap:5px}.dueling nav button{padding:6px 9px}.dueling #mute{grid-column:2}}
+@media(max-width:1000px){nav{font-size:12px;gap:4px}nav button{padding-inline:6px}.wave{padding-inline:8px}.brand{font-size:20px}}
+</style>
+<canvas id="view"></canvas><div class="shade"></div><canvas id="fx"></canvas>
+<header>
+<div><div class="brand"><span class="seal">玄</span>玄符镇妖录</div>
+<div id="stats"><div>气血 <i><span id="health"></span></i><span id="hp">100</span></div><div>灵力 <i><span id="energy"></span></i><span id="mana">45</span></div></div></div>
+<div class="wave"><div id="waveIndex">第一劫</div><div id="score">山门初劫</div></div>
+<nav><button id="guide" title="招式与妖王反制图鉴 (H)">图鉴 H</button><button id="records" title="本地 SQLite 战绩榜">战绩榜</button><button id="camera">开启摄像头</button><button id="mute">音效开</button><button id="full">全屏</button></nav></header>
+<div id="duel" hidden>
+<div id="crown"><small id="royalPhase"></small>玄煞妖王<small id="royalHp"></small></div>
+<div id="royal"><span></span><b></b></div>
+<div id="omen"><b id="spell"></b><span id="counterMove"></span><time></time><div id="casting"><span></span></div></div>
+</div>
+<div id="toast">正在展开山河</div>
+<div id="skills"><button id="guard">护盾 F</button><button id="fireball" class="ready">火球 E</button><button id="ultimate">雷煞狂暴　空格</button></div>
+<div id="guidance">举手施法</div>
+<div id="arts">
+<section class="cannon" style="--accent:#70f7d9"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="10"/><circle cx="16" cy="16" r="4"/><path d="M16 1v8m0 14v8M1 16h8m14 0h8"/></svg><b>掌心炮</b><small>左掌竖起连射</small></section>
+<section class="guard" style="--accent:#9ce1ff"><svg viewBox="0 0 32 32"><path d="M16 2 4 7v8q1 9 12 15 11-6 12-15V7ZM16 8l6 7-6 8-6-8Z"/></svg><b>护盾</b><small>双掌张开竖起</small></section>
+<section class="waveArt" style="--accent:#e2c2ff"><svg viewBox="0 0 32 32"><path d="M2 11Q16 26 30 11M5 6Q16 18 27 6M2 19Q16 34 30 19"/></svg><b>攻击波</b><small>双手同时横挥</small></section>
+<section class="thunder" style="--accent:#ffe080"><svg viewBox="0 0 32 32"><path d="M18 2 5 19h10l-2 11 14-18H17Z"/></svg><b>九霄天雷</b><small>竖掌后同时下挥</small></section>
+<section class="flame" style="--accent:#ffb473"><svg viewBox="0 0 32 32"><path d="M16 30C0 29 4 15 10 10l1 7Q18 11 15 2c13 7 17 25 1 28ZM16 30q-8-3 1-13 7 12-1 13Z"/></svg><b>火球</b><small>右手响指 → 轻推</small></section>
+</div>
+<footer><div id="status">鼠标操控</div><div id="hint">左键连抓 · 右键重击破招 · E 投掷火球 · F 护盾 · 空格 雷煞狂暴</div><div id="counter"></div></footer>
+<aside id="preview" hidden><div>MediaPipe <small></small><button>只看骨骼</button></div>
+<canvas width="480" height="270"></canvas>
+<div><span data-side="Left"></span><span data-side="Right"></span></div>
+<output></output><button id="swap" title="互换左右手">左右手互换</button></aside>
+<div id="result" hidden><div class="scroll">
+<small>玄符镇妖录　·　战报</small><h1 id="verdict"></h1><p id="summary"></p>
+<div id="resultMeta"><div>综合评分<strong id="finalScore"></strong></div><div>对局耗时<strong id="finalTime"></strong></div><div>最高连击<strong id="finalCombo"></strong></div></div>
+<p id="saveStatus" role="status"></p>
+<div class="resultActions"><button id="retry">再战一局　R</button><button id="resultGuide">招式图鉴　H</button><button id="resultRecords">查看战绩榜</button></div>
+</div></div>
+<div id="guideModal" class="modal" hidden><div class="card">
+<div class="cardHead"><h2>招式与妖王反制图鉴</h2><button class="closeBtn" data-close>✕</button></div>
+<div class="guideGrid">
+<div class="guideBox"><h3>摄像头五式法术（MediaPipe 实时追踪）</h3><ul class="guideList">
+<li><b>护盾</b>　双掌竖稳 0.2 秒后持续防御。开盾后 0.6 秒内挡住攻击可反震。</li>
+<li><b>掌心炮：</b>仅左手入镜竖掌约 0.4s，持续自动连射（每 0.48s 一发）</li>
+<li><b>攻击波：</b>双手同时大幅横挥，全场伤害并打断小怪扑击 / 破蚀日</li>
+<li><b>九霄天雷：</b>双掌竖稳至「天雷就绪」后双手齐下挥（150 伤，满灵力进 4.5s 狂暴）</li>
+<li><b>火球术：</b>右手拇指中指捏合弹响指搓球 → 停顿后向镜头轻推投出范围爆炸</li>
+</ul></div>
+<div class="guideBox"><h3>键鼠兜底与快捷键</h3><ul class="guideList">
+<li><b>鼠标左键：</b>按住连抓快速积攒灵力</li>
+<li><b>鼠标右键</b>　立即重击，可打断小怪扑击并破除妖王「蚀日焚天」。</li>
+<li><b>E / 鼠标中键：</b>投掷范围爆炸火球（命中核心全额伤害，边缘 65% 溅射）</li>
+<li><b>F / 空格：</b>金刚护盾（0.6s 完美格挡反震）/ 满灵力释放雷煞狂暴</li>
+<li><b>R / H / ESC：</b>重开本局 / 切换本图鉴 / 关闭弹窗</li>
+</ul></div>
+</div>
+<div class="guideBox" style="margin-top:14px"><h3>第三劫 · 玄煞妖王（3900 HP）三招反制速查</h3>
+<table class="bossTable"><thead><tr><th>妖王绝学</th><th>机制与伤害</th><th>推荐反制方式</th></tr></thead><tbody>
+<tr><td><b>紫电剑阵</b></td><td>3 剑连击（半血狂暴后 5 剑），每剑 18 伤</td><td>摄像头双掌竖立保持至终剑；键鼠见「现在按 F 格挡」再开盾</td></tr>
+<tr><td><b>蚀日焚天</b></td><td>穿透护盾，38 伤（狂暴 46 伤）</td><td>提示变绿的 1.55s 窗口内，用攻击波 / 天雷 / 火球 / 右键重击破招 → 1.85s 虚弱追击 1.6× 伤害</td></tr>
+<tr><td><b>赤霄雷劫</b></td><td>半血破封蓄力 2.3s，全屏 50 伤</td><td>双掌竖立或按 F 格挡（开盾重置冷却），最后 0.6s 开盾反震 200 伤害</td></tr>
+</tbody></table></div>
+</div></div>
+<div id="recordsModal" class="modal" hidden><div class="card">
+<div class="cardHead"><h2>山门镇妖战绩榜</h2><button class="closeBtn" data-close>✕</button></div>
+<p id="recordsNote" role="status"></p>
+<div id="recordsBody"></div>
+</div></div>
+<script type="module" src="game.js"></script></html>
